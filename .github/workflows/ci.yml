@@ -33,6 +33,8 @@ jobs:
       - name: Validate Compose
         run: docker compose config --quiet
       - name: Render Kubernetes manifests
-        run: kubectl kustomize k8s/overlays/local > /tmp/rendered.yaml
-      - name: Parse Kubernetes resources
-        run: kubectl apply --dry-run=client --validate=false -f /tmp/rendered.yaml
+        run: kubectl kustomize k8s/overlays/local > rendered.yaml
+      - name: Validate Kubernetes resources
+        uses: docker://ghcr.io/yannh/kubeconform:latest
+        with:
+          args: "-strict -summary /github/workspace/rendered.yaml"
